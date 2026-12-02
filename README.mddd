@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Amaze GO: Lock &amp; Slide</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: rgba(30, 41, 59, 0.88);
+      --panel-border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #f59e0b;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 0%, #1e293b 0%, var(--bg) 70%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: calc(10px + var(--safe-top)) 14px calc(12px + var(--safe-bottom));
+      gap: 10px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      padding: 8px 12px;
+      backdrop-filter: blur(12px);
+    }
+
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 999px;
+      padding: 5px 10px;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .stats-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .badge {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--panel-border);
+      padding: 5px 9px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--panel-border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .level-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    .level-banner strong {
+      font-size: 14px;
+      color: var(--accent);
+    }
+
+    .ad-rule-tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      font-weight: 600;
+    }
+
+    .board-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    .grid {
+      display: grid;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      border-radius: 22px;
+      padding: 10px;
+      width: 100%;
+      max-width: 400px;
+      aspect-ratio: 1 / 1;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .grid.level-enter {
+      transform: scale(0.92);
+    }
+
+    .cell {
+      position: relative;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slider-block {
+      width: 100%;
+      height: 100%;
+      border-radius: 11px;
+      border: none;
+      background: linear-gradient(145deg, #38bdf8, #2563eb);
+      color: #fff;
+      font-weight: 800;
+      font-size: clamp(16px, 4vw, 24px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #1d4ed8, 0 8px 16px rgba(37, 99, 235, 0.35);
+      transition: transform 0.14s ease, opacity 0.2s ease, filter 0.2s ease;
+      position: relative;
+    }
+
+    .slider-block:active {
+      transform: scale(0.94);
+    }
+
+    .slider-block.locked {
+      background: linear-gradient(145deg, #f59e0b, #d97706);
+      box-shadow: 0 4px 0 #b45309, 0 8px 16px rgba(245, 158, 11, 0.35);
+    }
+
+    .slider-block.xray-active {
+      opacity: 0.38;
+      filter: saturate(0.6);
+    }
+
+    .slider-block.hint-glow {
+      outline: 3px solid #4ade80;
+      box-shadow: 0 0 18px rgba(74, 222, 128, 0.75);
+    }
+
+    .lock-badge {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      font-size: 10px;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 1px 4px;
+      border-radius: 6px;
+    }
+
+    .powers-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .power-btn {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 9px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .power-btn.armed {
+      border-color: var(--accent-2);
+      background: rgba(245, 158, 11, 0.22);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 390px;
+      background: #1e293b;
+      border: 1px solid var(--panel-border);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal h3 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .avatar-grid, .flag-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .choice-chip {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 15px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .choice-chip.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.22);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-row input {
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .lb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+
+    .lb-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .lb-item.me {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    .ad-box {
+      text-align: center;
+      padding: 10px 6px;
+    }
+
+    .ad-timer {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--accent-2);
+      margin: 8px 0;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(68px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--panel-border);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <button class="profile-pill" id="openProfileBtn" title="Profili Düzenle">
+        <span id="topAvatar">🐥</span>
+        <span id="topFlag">🇹🇷</span>
+        <span id="topName">Civciv Dostu</span>
+      </button>
+      <div class="stats-row">
+        <div class="badge" id="livesBadge">❤️❤️❤️</div>
+        <div class="badge" id="scoreBadge">0 ★</div>
+        <button class="icon-btn" id="openLbBtn" title="Sıralama">🏆</button>
+      </div>
+    </div>
+
+    <div class="level-banner">
+      <div>
+        <strong id="levelTitle">Bölüm 1</strong>
+        <span id="comboLabel" style="margin-left:8px; color:#fbbf24; font-weight:700;">x1</span>
+      </div>
+      <span class="ad-rule-tag" id="adRuleTag">1-10: Reklamsız</span>
+    </div>
+
+    <div class="board-wrap">
+      <div class="grid" id="boardGrid"></div>
+    </div>
+
+    <div class="powers-bar">
+      <button class="power-btn" id="xrayBtn">👁️ X-Ray</button>
+      <button class="power-btn" id="magnetBtn">🧲 Çekme</button>
+      <button class="power-btn" id="hintBtn">💡 İpucu</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Profil Modalı -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal">
+      <h3>Hesapsız Oyuncu Kartı</h3>
+      <div class="avatar-grid" id="avatarChoices"></div>
+      <div class="flag-grid" id="flagChoices"></div>
+      <div class="input-row">
+        <input type="text" id="nameInput" maxlength="16" placeholder="Adın (isteğe bağlı)" />
+        <button class="choice-chip" id="randomNameBtn" title="Rastgele Ad">🎲</button>
+      </div>
+      <button class="primary-btn" id="saveProfileBtn">Kaydet ve Oyna</button>
+    </div>
+  </div>
+
+  <!-- Sıralama Modalı -->
+  <div class="modal-backdrop" id="lbModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>🏆 Çevrimiçi Sıralama</h3>
+        <button class="icon-btn" id="closeLbBtn">✕</button>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="choice-chip selected" id="tabWorld">🌍 Dünya Geneli</button>
+        <button class="choice-chip" id="tabCountry">🏳️ Ülkem</button>
+      </div>
+      <div class="lb-list" id="lbList"></div>
+      <button class="primary-btn" id="copyScoreBtn">Skorumu Kopyala</button>
+    </div>
+  </div>
+
+  <!-- Reklam Sayaç Modalı -->
+  <div class="modal-backdrop" id="adModal">
+    <div class="modal ad-box">
+      <div style="font-size:11px; color:var(--muted); letter-spacing:1px;">APP STORE &amp; GOOGLE PLAY REKLAM ALANI</div>
+      <h3 id="adTitle">Geçiş Reklamı</h3>
+      <div class="ad-timer" id="adTimer">5</div>
+      <div style="font-size:12px; color:var(--muted);" id="adSub">Reklam tamamlandığında devam edilecek...</div>
+    </div>
+  </div>
+
+  <script>
+    const AVATARS = ["🐥", "🐣", "🐰", "🐱", "🦊", "🐼", "🐸", "🦄", "🐶", "🐻"];
+    const FLAGS = ["🇹🇷", "🇦🇿", "🇩🇪", "🇺🇸", "🇬🇧", "🇯🇵", "🇰🇷", "🇫🇷", "🇳🇱", "🇧🇷"];
+    const RANDOM_NAMES = ["Minik Civciv", "Kızak Ustası", "Hızlı Patili", "Bölüm Avcısı", "Tatlı Panda", "Zeki Tilki", "Kilit Kıran"];
+    const DIRS = {
+      UP: { dr: -1, dc: 0, sym: "↑" },
+      DOWN: { dr: 1, dc: 0, sym: "↓" },
+      LEFT: { dr: 0, dc: -1, sym: "←" },
+      RIGHT: { dr: 0, dc: 1, sym: "→" }
+    };
+    const DIR_KEYS = Object.keys(DIRS);
+
+    const state = {
+      level: 1,
+      score: 0,
+      lives: 3,
+      combo: 1,
+      gridSize: 4,
+      blocks: [],
+      xrayActive: false,
+      magnetArmed: false,
+      profile: {
+        avatar: "🐥",
+        flag: "🇹🇷",
+        name: "Civciv Dostu"
+      },
+      lbScope: "world",
+      adBusy: false
+    };
+
+    const mockPlayers = [
+      { name: "ElifKaya", flag: "🇹🇷", avatar: "🐱", score: 2450 },
+      { name: "LeoRunner", flag: "🇺🇸", avatar: "🦊", score: 2180 },
+      { name: "Mert_TR", flag: "🇹🇷", avatar: "🐼", score: 1890 },
+      { name: "SakuraWin", flag: "🇯🇵", avatar: "🐰", score: 1620 },
+      { name: "Nigar_AZ", flag: "🇦🇿", avatar: "🦄", score: 1340 }
+    ];
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 1600);
+    }
+
+    function updateAdRuleBadge() {
+      const tag = document.getElementById("adRuleTag");
+      if (state.level <= 10) {
+        tag.textContent = "1-10: Reklamsız";
+      } else {
+        tag.textContent = "10+: Geçiş 5sn / Can 10sn";
+      }
+    }
+
+    function generateLevel(lvl) {
+      const size = lvl <= 3 ? 4 : lvl <= 7 ? 5 : 6;
+      state.gridSize = size;
+      const count = Math.min(size * size - 2, 5 + lvl * 2);
+      const positions = [];
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) positions.push({ r, c });
+      }
+      positions.sort(() => Math.random() - 0.5);
+      const chosen = positions.slice(0, count);
+
+      state.blocks = chosen.map((pos, idx) => {
+        const dir = DIR_KEYS[(idx + lvl) % DIR_KEYS.length];
+        const locks = lvl >= 4 && idx % 3 === 0 ? 2 : 1;
+        return {
+          id: idx + "_" + Math.random().toString(36).slice(2, 6),
+          r: pos.r,
+          c: pos.c,
+          dir,
+          locks
+        };
+      });
+
+      const freeBlock = state.blocks.find((b) => isPathClear(b));
+      if (!freeBlock && state.blocks.length > 0) {
+        const b = state.blocks[0];
+        state.blocks = state.blocks.filter((other) => {
+          if (other.id === b.id) return true;
+          const step = DIRS[b.dir];
+          let nr = b.r + step.dr;
+          let nc = b.c + step.dc;
+          while (nr >= 0 && nr < size && nc >= 0 && nc < size) {
+            if (other.r === nr && other.c === nc) return false;
+            nr += step.dr;
+            nc += step.dc;
+          }
+          return true;
+        });
+      }
+    }
+
+    function isPathClear(block) {
+      const step = DIRS[block.dir];
+      let nr = block.r + step.dr;
+      let nc = block.c + step.dc;
+      while (nr >= 0 && nr < state.gridSize && nc >= 0 && nc < state.gridSize) {
+        if (state.blocks.some((other) => other.id !== block.id && other.r === nr && other.c === nc)) {
+          return false;
+        }
+        nr += step.dr;
+        nc += step.dc;
+      }
+      return true;
+    }
+
+    function renderHUD() {
+      document.getElementById("topAvatar").textContent = state.profile.avatar;
+      document.getElementById("topFlag").textContent = state.profile.flag;
+      document.getElementById("topName").textContent = state.profile.name || "Oyuncu";
+      document.getElementById("livesBadge").textContent = "❤️".repeat(Math.max(0, state.lives)) || "🖤";
+      document.getElementById("scoreBadge").textContent = `${state.score} ★`;
+      document.getElementById("levelTitle").textContent = `Bölüm ${state.level}`;
+      document.getElementById("comboLabel").textContent = `x${state.combo}`;
+      document.getElementById("xrayBtn").classList.toggle("armed", state.xrayActive);
+      document.getElementById("magnetBtn").classList.toggle("armed", state.magnetArmed);
+      updateAdRuleBadge();
+    }
+
+    function renderBoard(animateEnter = false) {
+      const grid = document.getElementById("boardGrid");
+      grid.style.gridTemplateColumns = `repeat(${state.gridSize}, 1fr)`;
+      grid.style.gridTemplateRows = `repeat(${state.gridSize}, 1fr)`;
+      grid.innerHTML = "";
+
+      if (animateEnter) {
+        grid.classList.add("level-enter");
+        requestAnimationFrame(() => requestAnimationFrame(() => grid.classList.remove("level-enter")));
+      }
+
+      for (let r = 0; r < state.gridSize; r++) {
+        for (let c = 0; c < state.gridSize; c++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          const block = state.blocks.find((b) => b.r === r && b.c === c);
+          if (block) {
+            const btn = document.createElement("button");
+            btn.className = "slider-block";
+            if (block.locks > 1) btn.classList.add("locked");
+            if (state.xrayActive && !isPathClear(block)) btn.classList.add("xray-active");
+            btn.textContent = DIRS[block.dir].sym;
+            if (block.locks > 1) {
+              const badge = document.createElement("span");
+              badge.className = "lock-badge";
+              badge.textContent = `🔒${block.locks}`;
+              btn.appendChild(badge);
+            }
+            btn.addEventListener("click", () => onBlockClick(block.id));
+            cell.appendChild(btn);
+          }
+          grid.appendChild(cell);
+        }
+      }
+    }
+
+    async function runAdIfNeeded(seconds, title, reason) {
+      if (state.adBusy) return;
+      state.adBusy = true;
+
+      if (window.NativeStoreAdBridge && typeof window.NativeStoreAdBridge.showInterstitial === "function") {
+        await window.NativeStoreAdBridge.showInterstitial(reason);
+      }
+
+      const modal = document.getElementById("adModal");
+      const timerEl = document.getElementById("adTimer");
+      const titleEl = document.getElementById("adTitle");
+      titleEl.textContent = title;
+      modal.classList.add("open");
+
+      let rem = seconds;
+      timerEl.textContent = rem;
+      await new Promise((resolve) => {
+        const iv = setInterval(() => {
+          rem -= 1;
+          timerEl.textContent = Math.max(0, rem);
+          if (rem <= 0) {
+            clearInterval(iv);
+            resolve();
+          }
+        }, 1000);
+      });
+
+      modal.classList.remove("open");
+      state.adBusy = false;
+    }
+
+    async function handleOutOfLives() {
+      if (state.level <= 10) {
+        state.lives = 3;
+        state.combo = 1;
+        generateLevel(state.level);
+        renderHUD();
+        renderBoard(true);
+        showToast("Canların reklamsız yenilendi!");
+      } else {
+        await runAdIfNeeded(10, "3 Can Bitti • 10 Sn Reklam", "out_of_lives_10s");
+        state.lives = 3;
+        state.combo = 1;
+        generateLevel(state.level);
+        renderHUD();
+        renderBoard(true);
+        showToast("Reklam bitti, 3 can yenilendi!");
+      }
+    }
+
+    async function handleLevelClear() {
+      const nextLevel = state.level + 1;
+      if (state.level > 10) {
+        await runAdIfNeeded(5, `Bölüm ${nextLevel} Geçişi • 5 Sn Reklam`, "level_transition_5s");
+      }
+      state.level = nextLevel;
+      generateLevel(state.level);
+      renderHUD();
+      renderBoard(true);
+      showToast(`Bölüm ${state.level} başladı!`);
+    }
+
+    async function onBlockClick(blockId) {
+      if (state.adBusy) return;
+      const idx = state.blocks.findIndex((b) => b.id === blockId);
+      if (idx === -1) return;
+      const block = state.blocks[idx];
+
+      if (state.magnetArmed) {
+        state.magnetArmed = false;
+        const step = DIRS[block.dir];
+        const blockerIdx = state.blocks.findIndex(
+          (other) => other.id !== block.id && other.r === block.r + step.dr && other.c === block.c + step.dc
+        );
+        if (blockerIdx !== -1) {
+          state.blocks.splice(blockerIdx, 1);
+          showToast("Manyetik çekme önündeki engeli çekti!");
+        } else {
+          showToast("Önünde çekilecek engel yoktu.");
+        }
+        renderHUD();
+        renderBoard();
+        return;
+      }
+
+      if (isPathClear(block)) {
+        if (block.locks > 1) {
+          block.locks -= 1;
+          state.score += 25 * state.combo;
+          showToast("Kilit açıldı! Bir kez daha gönder.");
+          renderHUD();
+          renderBoard();
+          return;
+        }
+        state.blocks.splice(idx, 1);
+        state.score += 50 * state.combo;
+        state.combo += 1;
+        renderHUD();
+        renderBoard();
+
+        if (state.blocks.length === 0) {
+          await handleLevelClear();
+        }
+      } else {
+        state.lives -= 1;
+        state.combo = 1;
+        renderHUD();
+        showToast("Önü kapalı! -1 Can");
+        if (state.lives <= 0) {
+          await handleOutOfLives();
+        }
+      }
+    }
+
+    document.getElementById("xrayBtn").addEventListener("click", () => {
+      state.xrayActive = !state.xrayActive;
+      renderHUD();
+      renderBoard();
+    });
+
+    document.getElementById("magnetBtn").addEventListener("click", () => {
+      state.magnetArmed = !state.magnetArmed;
+      renderHUD();
+      if (state.magnetArmed) showToast("Engel çekmek için bir kızak seç.");
+    });
+
+    document.getElementById("hintBtn").addEventListener("click", () => {
+      const clearBlock = state.blocks.find((b) => isPathClear(b));
+      if (!clearBlock) return;
+      const cell = document.getElementById("boardGrid").children[clearBlock.r * state.gridSize + clearBlock.c];
+      const btn = cell && cell.querySelector(".slider-block");
+      if (btn) {
+        btn.classList.add("hint-glow");
+        setTimeout(() => btn.classList.remove("hint-glow"), 1000);
+      }
+      showToast("Yeşil parlayan blok şu an çıkabilir!");
+    });
+
+    function openProfileModal() {
+      const avWrap = document.getElementById("avatarChoices");
+      const flWrap = document.getElementById("flagChoices");
+      avWrap.innerHTML = "";
+      flWrap.innerHTML = "";
+
+      AVATARS.forEach((av) => {
+        const b = document.createElement("button");
+        b.className = "choice-chip" + (state.profile.avatar === av ? " selected" : "");
+        b.textContent = av;
+        b.onclick = () => {
+          state.profile.avatar = av;
+          openProfileModal();
+        };
+        avWrap.appendChild(b);
+      });
+
+      FLAGS.forEach((fl) => {
+        const b = document.createElement("button");
+        b.className = "choice-chip" + (state.profile.flag === fl ? " selected" : "");
+        b.textContent = fl;
+        b.onclick = () => {
+          state.profile.flag = fl;
+          openProfileModal();
+        };
+        flWrap.appendChild(b);
+      });
+
+      document.getElementById("nameInput").value = state.profile.name;
+      document.getElementById("profileModal").classList.add("open");
+    }
+
+    document.getElementById("openProfileBtn").addEventListener("click", openProfileModal);
+    document.getElementById("randomNameBtn").addEventListener("click", () => {
+      document.getElementById("nameInput").value =
+        RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
+    });
+    document.getElementById("saveProfileBtn").addEventListener("click", () => {
+      const val = document.getElementById("nameInput").value.trim();
+      state.profile.name = val || "Oyuncu";
+      document.getElementById("profileModal").classList.remove("open");
+      renderHUD();
+    });
+
+    function renderLeaderboard() {
+      const list = document.getElementById("lbList");
+      list.innerHTML = "";
+      const me = {
+        name: state.profile.name || "Oyuncu",
+        flag: state.profile.flag,
+        avatar: state.profile.avatar,
+        score: state.score,
+        isMe: true
+      };
+      const pool = [...mockPlayers, me].filter((p) =>
+        state.lbScope === "world" ? true : p.flag === state.profile.flag
+      );
+      pool.sort((a, b) => b.score - a.score);
+
+      pool.forEach((p, i) => {
+        const row = document.createElement("div");
+        row.className = "lb-item" + (p.isMe ? " me" : "");
+        row.innerHTML = `<span>#${i + 1} ${p.avatar} ${p.flag} <strong>${p.name}</strong></span><span>${p.score} ★</span>`;
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById("openLbBtn").addEventListener("click", () => {
+      renderLeaderboard();
+      document.getElementById("lbModal").classList.add("open");
+    });
+    document.getElementById("closeLbBtn").addEventListener("click", () => {
+      document.getElementById("lbModal").classList.remove("open");
+    });
+    document.getElementById("tabWorld").addEventListener("click", () => {
+      state.lbScope = "world";
+      document.getElementById("tabWorld").classList.add("selected");
+      document.getElementById("tabCountry").classList.remove("selected");
+      renderLeaderboard();
+    });
+    document.getElementById("tabCountry").addEventListener("click", () => {
+      state.lbScope = "country";
+      document.getElementById("tabCountry").classList.add("selected");
+      document.getElementById("tabWorld").classList.remove("selected");
+      renderLeaderboard();
+    });
+    document.getElementById("copyScoreBtn").addEventListener("click", async () => {
+      const text = `Amaze GO: Lock & Slide — ${state.profile.avatar} ${state.profile.flag} ${state.profile.name || "Oyuncu"} | Bölüm ${state.level} | ${state.score} ★! Geçebilecek misin?`;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Skor mesajı kopyalandı!");
+      } catch {
+        showToast("Mesaj hazır: " + text);
+      }
+    });
+
+    generateLevel(1);
+    renderHUD();
+    renderBoard(true);
+  </script>
+</body>
+</html>
